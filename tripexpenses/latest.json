@@ -1,0 +1,29 @@
+{
+ "app": "ru.tripexpenses",
+ "files": {
+  "android": {
+   "version": "1.13.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/tripexpenses-v1.13.1/TripExpenses-1.13.1.apk",
+   "sha256": "48ff5c1ccd35102a89786fc1159ed943ebecd384cd63b3d27f5dcac47f18143b",
+   "size": 8091091,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "windows": {
+   "version": "1.13.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/tripexpenses-v1.13.1/TripExpenses-Windows-1.13.1-setup.exe",
+   "sha256": "463768387be96cda8520dfd6c21ec39be40cfcfa2109925a74540096ea1dc949",
+   "size": 79402451,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "mac": {
+   "version": "1.13.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/tripexpenses-v1.13.1/TripExpenses-Mac-1.13.1.dmg",
+   "sha256": "ccfda5b6c63b2c80dda205d9802c7e45df895c1122bbd01502662edbf14cfdcd",
+   "size": 122332371,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  }
+ }
+}
