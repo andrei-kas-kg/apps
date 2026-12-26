@@ -1,0 +1,21 @@
+{
+ "app": "ru.financeapp",
+ "files": {
+  "android": {
+   "version": "1.2.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/financeapp-v1.2.1/FinanceApp-1.2.1.apk",
+   "sha256": "99d0272d68fe420126a3ff986773e06144b7b141f081934eda40dd7a76b00840",
+   "size": 3192522,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "mac": {
+   "version": "1.2.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/financeapp-v1.2.1/FinanceApp-1.2.1.dmg",
+   "sha256": "fe9cb281ecf72b643aa9f1abf182be584e95e8bfdef8185cdd10519d3a2fb975",
+   "size": 118597373,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  }
+ }
+}
