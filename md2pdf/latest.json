@@ -1,0 +1,13 @@
+{
+ "app": "ru.cloud.md2pdf",
+ "files": {
+  "windows": {
+   "version": "1.5.12",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/md2pdf-v1.5.12/MD2PDF-1.5.12-setup.exe",
+   "sha256": "09d56e903588e08d723f9df504cb4e31c5b91a9599036e7e9de20f1b0c8554c5",
+   "size": 7758023,
+   "date": "2026-12-27",
+   "notes": "- Программа для Windows с установщиком: спрашивает, куда сохранить PDF, открывает .md из Проводника вместе с картинками, сама проверяет обновления.\n- Веб-версия открывается по ссылке: https://andrei-kas-kg.github.io/apps/md2pdf/"
+  }
+ }
+}
