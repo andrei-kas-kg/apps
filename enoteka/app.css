@@ -1,0 +1,11 @@
+:root { --accent: #b3122a; --soft: #fbe3e7; }
+:root[data-theme=DARK] { --accent: #ff8a9b; --on-accent: #3d0610; --soft: #4a1a24; }
+:root[data-theme=SEPIA] { --accent: #8c2f1b; --soft: #f0d5c0; }
+.pic { width: 48px; height: 48px; border-radius: 10px; background: var(--field); display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; object-fit: cover; }
+.qty { background: var(--accent); color: var(--on-accent, #fff); border-radius: 8px; padding: 4px 9px; font-weight: 700; font-size: 13px; white-space: nowrap; flex: none; } .qty.none { background: var(--field); color: var(--muted); }
+.photos { display: flex; gap: 10px; overflow-x: auto; } .photo { position: relative; flex: none; } .photo img { width: 84px; height: 110px; object-fit: cover; border-radius: 10px; display: block; } .photo .ib { position: absolute; top: 2px; right: 2px; background: #000a; color: #fff; width: 30px; height: 30px; }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .tools input[type=search] { flex: 1 1 220px; } .tools select { width: auto; max-width: 220px; }
+.step { display: flex; align-items: center; gap: 4px; flex: none; } .step input { width: 58px; text-align: center; padding: 8px 4px; }
+.tbl { width: 100%; border-collapse: collapse; } .tbl th, .tbl td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } .tbl th { color: var(--muted); font-weight: 500; font-size: 13px; } .tbl th:first-child, .tbl td:first-child { text-align: left; }
+.view img { max-width: 100%; border-radius: 8px; } .own { max-width: 150px; } .group { display: flex; flex-direction: column; gap: 6px; }
+.fabs { display: flex; gap: 10px; }
