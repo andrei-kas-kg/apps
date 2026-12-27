@@ -1,0 +1,10 @@
+:root { --accent: #1f5caa; --soft: #e0eafa; }
+:root[data-theme=DARK] { --accent: #8ab6f5; --soft: #22385a; }
+:root[data-theme=SEPIA] { --accent: #704214; --soft: #eed9b6; }
+.trip { gap: 6px; text-align: left; width: 100%; } .trip b { font-size: 17px; }
+.kv { display: flex; justify-content: space-between; gap: 14px; } .kv.total { border-top: 1px solid var(--line); padding-top: 10px; font-weight: 700; }
+.docs { display: flex; flex-direction: column; gap: 10px; } .docitem { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--card); }
+.thumb { width: 64px; height: 80px; border-radius: 8px; background: var(--field); object-fit: cover; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--muted); }
+.view img { max-width: 100%; border-radius: 8px; }
+.rate-row { display: flex; align-items: flex-end; gap: 6px; } .rate-row .ib { margin-bottom: 0; }
+.curlist { max-height: 50vh; overflow-y: auto; }
