@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/apps/opotracker/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Опотрекер</title>
+    <link rel="manifest" href="/apps/opotracker/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apps/opotracker/icon-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Опотрекер" />
+    <meta name="referrer" content="no-referrer" />
+    <script>
+      // Тема — до отрисовки, чтобы при запуске не мелькал чужой фон.
+      (function () {
+        var t = localStorage.getItem('theme') || 'system';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        var bg = { light: '#f6f6f4', dark: '#1e1e1e', sepia: '#f4ecd8' }[t];
+        document.documentElement.style.background = bg;
+      })();
+    </script>
+    <meta http-equiv="content-security-policy" content="default-src 'none'; worker-src 'self'; connect-src 'self' https://*.yandex.net https://*.yandex.ru; img-src 'self' data: blob: https:; manifest-src 'self'; script-src 'self' 'sha256-RSqLk7ULWSvmgDlsl/FpHVZuAHJQZ8EPG89Dl9xO60c='; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+		<link href="/apps/opotracker/app/immutable/entry/start.BdCYljfO.js" rel="modulepreload">
+		<link href="/apps/opotracker/app/immutable/chunks/CIih3Tw4.js" rel="modulepreload">
+		<link href="/apps/opotracker/app/immutable/chunks/apLURzmW.js" rel="modulepreload">
+		<link href="/apps/opotracker/app/immutable/entry/app.DTr2ftlh.js" rel="modulepreload">
+		<link href="/apps/opotracker/app/immutable/chunks/BY3XchDT.js" rel="modulepreload">
+		<link href="/apps/opotracker/app/immutable/nodes/0.BfPIFLEQ.js" rel="modulepreload">
+		
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">
+			<script>
+				{
+					__sveltekit_1oa8zas = {
+						base: "/apps/opotracker",
+						assets: "/apps/opotracker"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/apps/opotracker/app/immutable/entry/start.BdCYljfO.js"),
+						import("/apps/opotracker/app/immutable/entry/app.DTr2ftlh.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>
