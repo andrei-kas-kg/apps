@@ -1,0 +1,29 @@
+{
+ "app": "ru.cloud.opotracker",
+ "files": {
+  "android": {
+   "version": "0.14.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/opotracker-v0.14.1/Opotracker-0.14.1.apk",
+   "sha256": "3d62211d62d0ae057d19f726aa217792b80935f1bee6927909297ff8db9f201f",
+   "size": 20617666,
+   "date": "2026-12-27",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "windows": {
+   "version": "0.14.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/opotracker-v0.14.1/Opotracker-0.14.1-setup.exe",
+   "sha256": "be865ee33dc63c7552564516ec55e199f3b134dc4143ec191a85687d3f95f4e5",
+   "size": 3819916,
+   "date": "2026-12-27",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "mac": {
+   "version": "0.14.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/opotracker-v0.14.1/Opotracker-0.14.1.dmg",
+   "sha256": "3add67eb425bcbf7fafac9bccc107e88af91b3d79644e51142a0e2e623abae96",
+   "size": 5155386,
+   "date": "2026-12-27",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  }
+ }
+}
