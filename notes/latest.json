@@ -1,0 +1,29 @@
+{
+ "app": "ru.cloud.notes",
+ "files": {
+  "android": {
+   "version": "0.14.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/notes-v0.14.1/Notes-0.14.1.apk",
+   "sha256": "c796f7993fe0903a056f9b936a1f5cd91e0fec79eda5ff18d680c011a034d022",
+   "size": 1954193,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "windows": {
+   "version": "0.14.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/notes-v0.14.1/Notes-0.14.1-setup.exe",
+   "sha256": "d59139cee033d533dc252e7178daa26f114ab57d9b73a4556e7b5c90a533b93f",
+   "size": 117118516,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  },
+  "mac": {
+   "version": "0.14.1",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/notes-v0.14.1/KasNotes-0.14.1.dmg",
+   "sha256": "bee20369159d2c85a6a751bb456c6ba8f175af96443b19b5551ee719ee8ef9db",
+   "size": 126917275,
+   "date": "2026-12-26",
+   "notes": "- Программа раз в сутки сама проверяет, нет ли новой версии, и предлагает её установить. Проверить сразу можно в настройках."
+  }
+ }
+}
