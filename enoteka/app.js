@@ -1,10 +1,11 @@
-// «Моя энотека» в браузере: экраны. Правила — model.js, Google Диск — google.js.
+// «Моя энотека» в браузере: экраны. Правила — model.js, обмен с Диском — sync.js.
 import * as C from './catalog.js';
 import cfg from './config.js';
-import { Google, syncDrive } from './google.js';
 import * as M from './model.js';
 import { block, start } from './shell.js';
+import { syncEnoteka } from './sync.js';
 import { ask, button, check, chips, dialog, field, h, icon, iconButton, pick, save, select, tell, text, toast, toJpeg } from './ui.js';
+import { Yandex } from './yandex.js';
 import { readZip, writeZip } from './zip.js';
 
 let shell, store;
@@ -193,16 +194,15 @@ async function importData() {
   } catch (e) { tell('Не удалось загрузить', e instanceof SyntaxError ? 'Файл повреждён' : e.message); }
 }
 
-let google;
 start({
   key: 'enoteka', title: 'Моя энотека', cfg,
+  hello: 'Карточки, документы и фото будут храниться в папке «Приложения» на вашем Яндекс Диске и станут общими с телефоном. Войдите в тот же аккаунт, что и там.',
   tabs: [{ id: 'stock', title: 'Наличие', icon: 'home', view: () => listView(true) }, { id: 'all', title: 'Карточки', icon: 'list', view: () => listView(false) }, { id: 'docs', title: 'Документы', icon: 'doc', view: docsView }, { id: 'report', title: 'Отчёт', icon: 'chart', view: reportView }],
   async init(s) {
     shell = s; store = new M.Store(s.db);
-    google = new Google(cfg, s.db, (drive, progress) => syncDrive(store, drive, progress));
-    await google.accept(); if (google.fresh || google.message) s.tab = 'settings';
     store.onchange = () => { shell.render(); shell.sync.changed(); };
     store.cleanup().catch(console.warn);
   },
-  provider: () => google, settings: placesBlock, exportData, importData,
+  provider: (db) => new Yandex({ ...cfg, diskRoot: 'disk:/Enoteka/' }, db, (disk, progress) => syncEnoteka(store, disk, progress)),
+  settings: placesBlock, exportData, importData,
 });
