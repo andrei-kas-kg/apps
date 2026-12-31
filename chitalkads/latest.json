@@ -2,12 +2,12 @@
  "app": "ru.chitalkads",
  "files": {
   "android": {
-   "version": "0.1.0",
-   "url": "https://github.com/andrei-kas-kg/apps/releases/download/chitalkads-v0.1.0/ChitalkaDS-0.1.0.apk",
-   "sha256": "bce7bea93a533cd920c471c38985c1f169331e18ef0b3b34a35260069c084070",
-   "size": 2800524,
+   "version": "0.2.0",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/chitalkads-v0.2.0/ChitalkaDS-0.2.0.apk",
+   "sha256": "6e6570bb033a93be84986daf4cb236ba62bbe50ef1af9a7390bf0c401c89b8b6",
+   "size": 2800520,
    "date": "2026-12-31",
-   "notes": "- Первая версия: чтение EPUB, FB2, MOBI/AZW3, PDF, CBZ, TXT, RTF, DOCX и HTML; библиотека с обложками, закладки и выделения, поиск по книге, русские переносы, четыре темы оформления.\n- Приложение раз в сутки само проверяет, нет ли новой версии, и предлагает её установить."
+   "notes": "- Фильтры по типу на полке: «Книги», «PDF», «doc/docx», «Прочие» — можно выбирать несколько сразу; выбор сохраняется между запусками."
   }
  }
 }
