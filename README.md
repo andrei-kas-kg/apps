@@ -4,7 +4,7 @@
 
 | Программа | Android | Windows | Mac | Веб |
 |---|---|---|---|---|
-| ChitalkaDS | [0.2.1](https://github.com/andrei-kas-kg/apps/releases/download/chitalkads-v0.2.1/ChitalkaDS-0.2.1.apk) | — | — | — |
+| ChitalkaDS | [0.2.2](https://github.com/andrei-kas-kg/apps/releases/download/chitalkads-v0.2.2/ChitalkaDS-0.2.2.apk) | — | — | — |
 | Домашняя энотека | [1.12.0](https://github.com/andrei-kas-kg/apps/releases/download/enoteka-v1.12.0/Enoteka-1.12.0.apk) | — | — | [открыть](https://andrei-kas-kg.github.io/apps/enoteka/) |
 | FinanceApp | [1.2.1](https://github.com/andrei-kas-kg/apps/releases/download/financeapp-v1.2.1/FinanceApp-1.2.1.apk) | — | [1.2.1](https://github.com/andrei-kas-kg/apps/releases/download/financeapp-v1.2.1/FinanceApp-1.2.1.dmg) | [открыть](https://andrei-kas-kg.github.io/apps/financeapp/) |
 | MD → PDF | — | [1.5.12](https://github.com/andrei-kas-kg/apps/releases/download/md2pdf-v1.5.12/MD2PDF-1.5.12-setup.exe) | — | [открыть](https://andrei-kas-kg.github.io/apps/md2pdf/) |

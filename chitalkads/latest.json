@@ -2,12 +2,12 @@
  "app": "ru.chitalkads",
  "files": {
   "android": {
-   "version": "0.2.1",
-   "url": "https://github.com/andrei-kas-kg/apps/releases/download/chitalkads-v0.2.1/ChitalkaDS-0.2.1.apk",
-   "sha256": "85576c48bc6e641bdc8019bd00d325816733be47f9859ed317ce1bea3bdb5ba5",
-   "size": 2800524,
+   "version": "0.2.2",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/chitalkads-v0.2.2/ChitalkaDS-0.2.2.apk",
+   "sha256": "36d45fa95341fa6f599d60817b10fc31d775899f248ffeeefe2bd6fd1b0627ce",
+   "size": 2800520,
    "date": "2026-12-31",
-   "notes": "- Проверка обновлений стала видимой: во время проверки в меню и на полке показывается «Проверяю обновления…», при загрузке — процент."
+   "notes": "- Сепия приведена к цветам «Книг» Apple с нового iPad: фон и текст теперь точно повторяют оригинал."
   }
  }
 }
