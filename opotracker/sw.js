@@ -1,6 +1,6 @@
 // Работа без интернета: все файлы приложения хранятся на устройстве. Список и версию подставляет scripts/build_web.py.
-const CACHE = 'opotracker-0.15.0-5994e6227f';
-const FILES = ["./", "app/immutable/assets/2.JEoh4MZk.css", "app/immutable/chunks/AAEC6mHA.js", "app/immutable/chunks/BY3XchDT.js", "app/immutable/chunks/Bjy-W4x2.js", "app/immutable/chunks/apLURzmW.js", "app/immutable/entry/app.DL98WdZe.js", "app/immutable/entry/start.CH7epxic.js", "app/immutable/nodes/0.BfPIFLEQ.js", "app/immutable/nodes/1.DKMFxYG2.js", "app/immutable/nodes/2.CeABWyD7.js", "app/version.json", "favicon.png", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+const CACHE = 'opotracker-0.16.0-11d755e123';
+const FILES = ["./", "app/immutable/assets/2.G1cFNpOZ.css", "app/immutable/chunks/BY3XchDT.js", "app/immutable/chunks/Bjy-W4x2.js", "app/immutable/chunks/DkgsdLuY.js", "app/immutable/chunks/apLURzmW.js", "app/immutable/entry/app.Cp27xYqW.js", "app/immutable/entry/start.C2YW_VmM.js", "app/immutable/nodes/0.BfPIFLEQ.js", "app/immutable/nodes/1.ChXlAA4d.js", "app/immutable/nodes/2.DShtj-VD.js", "app/version.json", "favicon.png", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 
 /** Один оборвавшийся файл не должен лишать приложение автономной работы — пробуем несколько раз. */
 async function save(cache, file) {
