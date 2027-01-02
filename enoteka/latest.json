@@ -2,12 +2,12 @@
  "app": "app.enoteka",
  "files": {
   "android": {
-   "version": "1.13.1",
-   "url": "https://github.com/andrei-kas-kg/apps/releases/download/enoteka-v1.13.1/Enoteka-1.13.1.apk",
-   "sha256": "f272349e35c36d4c396f74f26533e9d28861af8d388ad82aa0cd8ccc868b1cb2",
-   "size": 29549638,
+   "version": "1.13.2",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/enoteka-v1.13.2/Enoteka-1.13.2.apk",
+   "sha256": "0d3abf2d50b683aa442bb999a4692b927fd8118283c6a1bbf487e49426c034d3",
+   "size": 29549642,
    "date": "2027-01-02",
-   "notes": "- Проверка обновлений обращается к обоим адресам одновременно. Если серверы недоступны, приложение завершает проверку с сообщением примерно через 10 секунд."
+   "notes": "- Добавлен запасной адрес проверки обновлений на GitHub Releases, откуда скачивается APK. Приложение проверяет подпись данных на всех адресах."
   }
  }
 }
