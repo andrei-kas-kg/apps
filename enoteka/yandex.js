@@ -59,7 +59,19 @@ export class Auth {
 }
 
 export class YandexDisk {
-  constructor(cfg, repo, auth) { this.cfg = cfg; this.repo = repo; this.auth = auth; }
+  constructor(cfg, repo, auth, sharedRoot = null) {
+    this.cfg = cfg; this.repo = repo; this.auth = auth; this.sharedRoot = sharedRoot;
+  }
+
+  warehouse(folder) {
+    if (!/^Enoteka-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(folder)) throw new SyncError("Введите имя папки Enoteka с Яндекс Диска");
+    return new YandexDisk(this.cfg, this.repo, this.auth, `disk:/${folder}/`);
+  }
+
+  async createWarehouseFolder() {
+    if (!this.sharedRoot) throw new SyncError("Имя папки склада не задано");
+    await this.#mkdir(await this.#full(""));
+  }
 
   async #call(method, path, q = {}) {
     let token = this.repo.get('ya.access');
@@ -82,6 +94,7 @@ export class YandexDisk {
   }
 
   async #root() {
+    if (this.sharedRoot) return this.sharedRoot;
     let root = this.repo.get('ya.root');
     if (root) return root;
     const r = await this.#call('GET', '/resources', { path: 'app:/', fields: 'path' });
@@ -127,13 +140,13 @@ export class YandexDisk {
     if (r.code !== 201 && r.code !== 409) this.#fail(r, 'создание папки');
   }
 
-  async upload(path, bytes, retried = false) {
-    const r = await this.#call('GET', '/resources/upload', { path: await this.#full(path), overwrite: true });
-    if (r.code === 409 && !retried) {
+  async upload(path, bytes, overwrite = true, retried = false) {
+    const r = await this.#call('GET', '/resources/upload', { path: await this.#full(path), overwrite });
+    if (r.code === 409 && !retried && !this.sharedRoot) {
       const root = await this.#root();
       if (root !== 'app:/') await this.#mkdir(root.replace(/\/$/, ''));
       if (path.includes('/')) await this.#mkdir(await this.#full(path.slice(0, path.lastIndexOf('/'))));
-      return this.upload(path, bytes, true);
+      return this.upload(path, bytes, overwrite, true);
     }
     if (r.code !== 200) this.#fail(r, 'подготовка выгрузки');
     const put = await http('PUT', r.json().href, { body: bytes, timeout: 120000 });

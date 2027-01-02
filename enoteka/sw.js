@@ -1,6 +1,6 @@
 // Работа без интернета: все файлы приложения хранятся на устройстве. Список и версию подставляет scripts/build_web.py.
-const CACHE = 'enoteka-1.12.0-3169edd4cf';
-const FILES = ["./", "app.css", "app.js", "base.css", "catalog.js", "config.js", "db.js", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "md5.js", "model.js", "shell.js", "sync.js", "ui.js", "yandex.js", "zip.js"];
+const CACHE = 'enoteka-1.13.0-608bc2ff2c';
+const FILES = ["./", "app.css", "app.js", "base.css", "catalog.js", "config.js", "db.js", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "md5.js", "model.js", "shared-ui.js", "shared.js", "shell.js", "sync.js", "ui.js", "yandex.js", "zip.js"];
 
 /** Один оборвавшийся файл не должен лишать приложение автономной работы — пробуем несколько раз. */
 async function save(cache, file) {

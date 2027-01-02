@@ -2,13 +2,15 @@
 import * as C from './catalog.js';
 import { md5 } from './md5.js';
 
-export const VERSION = 3;
+export const VERSION = 4;
 export class FormatError extends Error {}
 export const uuid = () => crypto.randomUUID();
 
 const DRINK = { type: '', aging: '', sugarGl: null, location1: '', location2: '', subtype: '', name: '', abv: null, color: '', sweetness: '', country: '', volumeMl: null, quantity: 1, vintage: null, bottledYear: null, packaging: '', extras: '', photos: [], history: [], createdAt: 0, updatedAt: 0, deleted: false };
 const DOC = { kind: 'RECEIPT', at: 0, reason: '', note: '', lines: [], zeroMissing: false, updatedAt: 0, deleted: false };
-const LOC = { name: '', parentId: '', isDefault: false, updatedAt: 0, deleted: false };
+const LOC = { name: '', parentId: '', isDefault: false, updatedAt: 0, deleted: false, sharedFolder: null };
+const formatVersion = (locations) => locations.some((l) => l.sharedFolder) ? VERSION : 3;
+const inWarehouse = (d, id, locations) => d.location1 === id || locations.some((l) => l.id === d.location2 && l.parentId === id);
 const MOVE = { at: 0, delta: 0, reason: '', note: '', docId: '' };
 export const newDrink = () => ({ id: uuid(), ...DRINK, quantity: 0, createdAt: Date.now() });
 
@@ -16,7 +18,7 @@ export function normalize(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.drinks)) throw new FormatError('Это не данные «Энотеки»');
   if (d.version > VERSION) throw new FormatError('Данные записаны более новой версией — обновите приложение');
   return {
-    version: VERSION,
+    version: formatVersion(d.locations || []),
     drinks: d.drinks.map((x) => ({ ...DRINK, ...x, type: x.type === 'Игристое' ? 'Игристое вино' : x.type || '', history: (x.history || []).map((m) => ({ ...MOVE, ...m })) })),
     docs: (d.docs || []).map((x) => ({ ...DOC, ...x })), locations: (d.locations || []).map((x) => ({ ...LOC, ...x })),
   };
@@ -28,8 +30,16 @@ export function fingerprint(d) {
 }
 /** Побеждает более поздняя правка записи; при равном времени остаётся своя. */
 export function merge(local, remote) {
-  const join = (a, b) => { const m = new Map(a.map((x) => [x.id, x])); for (const r of b) if (!m.has(r.id) || r.updatedAt > m.get(r.id).updatedAt) m.set(r.id, r); return [...m.values()]; };
-  return { version: VERSION, drinks: join(local.drinks, remote.drinks), docs: join(local.docs, remote.docs).sort((a, b) => a.at - b.at), locations: join(local.locations, remote.locations) };
+  const join = (a, b, newer = (l, r) => r.updatedAt > l.updatedAt) => {
+    const merged = new Map(a.map((x) => [x.id, x]));
+    for (const r of b) if (!merged.has(r.id) || newer(merged.get(r.id), r)) merged.set(r.id, r);
+    return [...merged.values()];
+  };
+  const locations = join(local.locations, remote.locations, (l, r) => {
+    if (!!l.sharedFolder !== !!r.sharedFolder) return !!r.sharedFolder;
+    return r.updatedAt > l.updatedAt;
+  });
+  return { version: formatVersion(locations), drinks: join(local.drinks, remote.drinks), docs: join(local.docs, remote.docs).sort((a, b) => a.at - b.at), locations };
 }
 export const photoNames = (d) => new Set(d.drinks.filter((x) => !x.deleted).flatMap((x) => x.photos));
 
@@ -92,21 +102,69 @@ export function csv(list, place) {
 
 export class Store {
   onchange = () => {};
-  constructor(db) { this.db = db; this.data = db.get('data') ? normalize(db.get('data')) : { version: VERSION, drinks: [], docs: [], locations: [] }; }
+  #sharing = null;
+  constructor(db) { this.db = db; this.data = db.get('data') ? normalize(db.get('data')) : { version: 3, drinks: [], docs: [], locations: [] }; }
   replace(d) { this.data = d; return this.db.set('data', d); }
   #edit(part) { this.replace({ ...this.data, ...part }).catch(() => {}); this.onchange(); }
   #put(key, x) { const l = this.data[key]; return l.some((o) => o.id === x.id) ? l.map((o) => (o.id === x.id ? x : o)) : [...l, x]; }
   /** Время новой правки записи — всегда позже прежней, даже если часы устройств расходятся. */
   #at(x) { return Math.max(Date.now(), (x?.updatedAt || 0) + 1); }
-  get drinks() { return this.data.drinks.filter((d) => !d.deleted); }
-  get docs() { return this.data.docs.filter((d) => !d.deleted); }
-  get locations() { return this.data.locations.filter((l) => !l.deleted); }
-  drink(id) { return this.data.drinks.find((d) => d.id === id && !d.deleted); }
+  get linkedWarehouses() { return this.data.locations.filter((l) => !l.deleted && l.sharedFolder); }
+  #sharedRoots() { return new Set(this.data.locations.filter((l) => l.sharedFolder || l.id === this.#sharing).map((l) => l.id)); }
+  #archivedDrinks(roots = this.#sharedRoots()) {
+    const children = new Set(this.data.locations.filter((l) => roots.has(l.parentId)).map((l) => l.id));
+    return this.data.drinks.filter((d) => roots.has(d.location1) || children.has(d.location2));
+  }
+  #archivedDocs(drinks = this.#archivedDrinks()) {
+    const ids = new Set(drinks.map((d) => d.id));
+    const archived = new Set(drinks.flatMap((d) => d.history).map((m) => m.docId).filter(Boolean));
+    for (const doc of this.data.docs) if (doc.lines.some((line) => ids.has(line.drinkId))) archived.add(doc.id);
+    return archived;
+  }
+  get drinks() {
+    const archived = new Set(this.#archivedDrinks().map((d) => d.id));
+    return this.data.drinks.filter((d) => !d.deleted && !archived.has(d.id));
+  }
+  get docs() {
+    const archived = this.#archivedDocs();
+    return this.data.docs.filter((d) => !d.deleted && !archived.has(d.id));
+  }
+  get locations() {
+    const roots = this.#sharedRoots();
+    return this.data.locations.filter((l) => !l.deleted && !roots.has(l.id) && !roots.has(l.parentId));
+  }
+  drink(id) { return this.drinks.find((d) => d.id === id); }
+
+  async makeShared(id, publish) {
+    if (this.#sharing) throw new FormatError('Дождитесь подключения склада');
+    const source = this.data.locations.find((l) => l.id === id && !l.deleted && !l.parentId);
+    if (!source) throw new FormatError('Склад не найден');
+    if (source.sharedFolder) return publish(source, []);
+    this.#sharing = id;
+    try {
+      const positions = this.data.drinks.filter((d) => !d.deleted && inWarehouse(d, id, this.data.locations))
+        .map((d) => ({ id: d.id, name: title(d), qty: d.quantity }));
+      const warehouse = await publish(source, positions);
+      const location = { ...source, sharedFolder: warehouse.folder, isDefault: false, updatedAt: this.#at(source) };
+      const updated = { ...this.data, version: VERSION, locations: this.#put('locations', location) };
+      await this.db.set('data', updated);
+      this.data = updated;
+      return warehouse;
+    } finally {
+      this.#sharing = null;
+      this.onchange();
+    }
+  }
   place = (d) => [d.location1, d.location2].map((id) => this.locations.find((l) => l.id === id)?.name).filter(Boolean).join(' · ');
   defaults() { const l = this.locations, l1 = l.find((x) => !x.parentId && x.isDefault)?.id || ''; return [l1, l.find((x) => x.parentId && x.isDefault && (!l1 || x.parentId === l1))?.id || '']; }
 
   /** Остаток и история меняются только документами — здесь берутся текущие. */
-  saveDrink(d) { const now = this.data.drinks.find((x) => x.id === d.id); this.#edit({ drinks: this.#put('drinks', { ...d, ...(now ? { quantity: now.quantity, history: now.history } : {}), deleted: false, updatedAt: this.#at(now) }) }); return d.id; }
+  saveDrink(d) {
+    const now = this.data.drinks.find((x) => x.id === d.id);
+    const roots = this.#sharedRoots();
+    if (roots.has(d.location1) || this.data.locations.some((l) => l.id === d.location2 && roots.has(l.parentId))
+        || this.#archivedDrinks(roots).some((x) => x.id === d.id)) throw new FormatError('Откройте общий склад для изменения остатков');
+    this.#edit({ drinks: this.#put('drinks', { ...d, ...(now ? { quantity: now.quantity, history: now.history } : {}), deleted: false, updatedAt: this.#at(now) }) }); return d.id; }
   deleteDrink(id) { const d = this.drink(id); if (!d || d.history.length) return false; this.#edit({ drinks: this.#put('drinks', { ...d, deleted: true, photos: [], updatedAt: this.#at(d) }) }); return true; }
 
   #revert(docId) { return this.data.drinks.map((d) => { const m = d.history.filter((x) => x.docId === docId); return m.length ? { ...d, quantity: Math.max(0, d.quantity - m.reduce((a, x) => a + x.delta, 0)), history: d.history.filter((x) => x.docId !== docId), updatedAt: this.#at(d) } : d; }); }
@@ -114,10 +172,15 @@ export class Store {
   before(id, docId) { const d = this.drink(id); return d ? d.quantity - d.history.reduce((a, m) => a + (docId && m.docId === docId ? m.delta : 0), 0) : 0; }
   postDoc(doc) {
     const old = this.data.docs.find((d) => d.id === doc.id), saved = { ...DOC, ...doc, note: doc.note.trim(), id: doc.id || uuid(), at: doc.at || Date.now(), deleted: false, updatedAt: this.#at(old) };
+    const archived = this.#archivedDrinks();
+    const archivedIds = new Set(archived.map((d) => d.id));
+    if (this.#archivedDocs(archived).has(saved.id) || saved.lines.some((l) => archivedIds.has(l.drinkId))) {
+      throw new FormatError('Откройте общий склад для изменения остатков');
+    }
     const qty = new Map();
     for (const l of saved.lines) qty.set(l.drinkId, (qty.get(l.drinkId) || 0) + l.qty);
     const drinks = this.#revert(saved.id).map((d) => {
-      if (d.deleted) return d;
+      if (d.deleted || archivedIds.has(d.id)) return d;
       const q = qty.get(d.id) ?? (saved.kind === 'INVENTORY' && saved.zeroMissing ? 0 : null);
       if (q == null) return d;
       const delta = saved.kind === 'RECEIPT' ? q : saved.kind === 'WRITEOFF' ? -Math.min(q, d.quantity) : q - d.quantity;
@@ -125,15 +188,18 @@ export class Store {
     });
     this.#edit({ drinks, docs: this.#put('docs', saved) });
   }
-  deleteDoc(id) { const d = this.data.docs.find((x) => x.id === id); if (d) this.#edit({ drinks: this.#revert(id), docs: this.#put('docs', { ...d, deleted: true, updatedAt: this.#at(d) }) }); }
+  deleteDoc(id) { const d = this.data.docs.find((x) => x.id === id); if (d && !this.#archivedDocs().has(id)) this.#edit({ drinks: this.#revert(id), docs: this.#put('docs', { ...d, deleted: true, updatedAt: this.#at(d) }) }); }
 
   saveLocation(l) {
-    const old = this.data.locations.find((x) => x.id === l.id), saved = { ...LOC, ...l, id: l.id || uuid(), deleted: false, updatedAt: this.#at(old) };
+    const roots = this.#sharedRoots();
+    if (roots.has(l.id) || roots.has(l.parentId) || this.data.locations.some((x) => x.id === l.id && roots.has(x.parentId))) return;
+    const old = this.data.locations.find((x) => x.id === l.id), saved = { ...LOC, ...l, id: l.id || uuid(), deleted: false, sharedFolder: null, updatedAt: this.#at(old) };
     let locations = this.#put('locations', saved);
     if (saved.isDefault) locations = locations.map((x) => (x.id !== saved.id && x.isDefault && !x.parentId === !saved.parentId ? { ...x, isDefault: false, updatedAt: this.#at(x) } : x)); // по умолчанию — одно место на уровень
     this.#edit({ locations });
   }
   deleteLocation(id) {
+    if (!this.locations.some((l) => l.id === id)) return false;
     const ids = new Set([id, ...this.locations.filter((l) => l.parentId === id).map((l) => l.id)]);
     if (this.drinks.some((d) => ids.has(d.location1) || ids.has(d.location2))) return false;
     this.#edit({ locations: this.data.locations.map((l) => (ids.has(l.id) ? { ...l, deleted: true, updatedAt: this.#at(l) } : l)) }); return true;

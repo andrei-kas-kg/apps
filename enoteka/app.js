@@ -4,6 +4,7 @@ import cfg from './config.js';
 import * as M from './model.js';
 import { block, start } from './shell.js';
 import { syncEnoteka } from './sync.js';
+import { sharedWarehouses, showWarehouses } from './shared-ui.js';
 import { ask, button, check, chips, dialog, field, h, icon, iconButton, pick, save, select, tell, text, toast, toJpeg } from './ui.js';
 import { Yandex } from './yandex.js';
 import { readZip, writeZip } from './zip.js';
@@ -38,6 +39,7 @@ function listView(stock) {
       h('div', { class: 'tools' }, text(f.query, (v) => { f.query = v; shell.render(); }, { type: 'search', placeholder: 'Найти в коллекции', 'data-key': 'q', 'aria-label': 'Поиск' }),
         locs.length > 0 && select([['', 'Все места'], ...places()], f.location, (v) => { f.location = v; shell.render(); }, { 'aria-label': 'Место хранения' }),
         select(M.SORTS.map(([k, t]) => [k, t]), f.sort, (v) => { f.sort = v; shell.render(); }, { 'aria-label': 'Сортировка' }), button(f.asc ? '↑' : '↓', () => { f.asc = !f.asc; shell.render(); }, '', { 'aria-label': f.asc ? 'По возрастанию' : 'По убыванию' })),
+      stock && button('Общие склады', () => shell.sync.provider.signedIn ? showWarehouses(shell, store) : shell.go('settings')),
       chips([[null, 'Все'], ...C.groups.map((g) => [g, g])], f.group, (v) => { f.group = v; shell.render(); }),
       h('div', { class: 'titled' }, h('span', null, stock ? `${total(list)} шт. · ${list.length} поз. · ${M.fmtLiters(list.reduce((a, d) => a + (d.volumeMl || 0) * d.quantity, 0) / 1000)}` : `Позиций: ${list.length}`), button(grouped ? 'Без групп' : 'По группам', async () => { await shell.db.set('grouped', grouped ? 'off' : null); shell.render(); }, 'link')),
       !list.length && h('div', { class: 'empty' }, !all.length ? 'Коллекция пуста. Создайте карточку в разделе «Номенклатура» или нажмите «Поступление».' : stock && !f.query && !f.group && !f.location ? 'Сейчас ничего нет в наличии. Все позиции — в разделе «Номенклатура».' : 'Ничего не найдено'),
@@ -164,13 +166,16 @@ function editDoc(kind, old) {
 function placesBlock() {
   const l = store.locations;
   const row = (x) => h('button', { type: 'button', class: 'row', onclick: () => editPlace(x) }, h('span', { class: 'grow' }, h('span', { style: x.parentId ? 'padding-left:20px' : '' }, x.name), x.isDefault && h('small', { style: x.parentId ? 'padding-left:20px' : '' }, 'по умолчанию в новых карточках')));
-  return block('Места хранения', h('p', { class: 'hint' }, 'Например, дом, гараж, дача. Внутри — шкаф, балкон, полка.'), places().length > 0 && h('div', { class: 'rows' }, places().map(([id]) => row(l.find((x) => x.id === id)))), button('Добавить место', () => editPlace({ name: '', parentId: '', isDefault: false })));
+  return block('Места хранения', store.linkedWarehouses.map((l) => button(l.name + ' · общий склад',
+    () => shell.sync.provider.signedIn ? showWarehouses(shell, store, { initialFolder: l.sharedFolder }) : shell.go('settings'))), h('p', { class: 'hint' }, 'Например, дом, гараж, дача. Внутри — шкаф, балкон, полка.'), places().length > 0 && h('div', { class: 'rows' }, places().map(([id]) => row(l.find((x) => x.id === id)))), button('Добавить место', () => editPlace({ name: '', parentId: '', isDefault: false })));
 }
 function editPlace(x) {
   const p = { ...x }, top = store.locations.filter((l) => !l.parentId && l.id !== x.id);
   dialog({
     title: x.id ? 'Место хранения' : 'Новое место', build: () => [field('Название', text(p.name, (v) => { p.name = v; }, { 'data-focus': !x.id })), !x.id && top.length > 0 && field('Находится', select([['', 'Отдельное место'], ...top.map((l) => [l.id, `Внутри «${l.name}»`])], p.parentId, (v) => { p.parentId = v; })), check('По умолчанию', 'Подставлять в новые карточки', p.isDefault, (v) => { p.isDefault = v; })],
-    actions: (close) => [x.id && button('Удалить', async () => { if (await ask(`Удалить «${x.name}»?`, x.parentId ? '' : 'Вложенные места тоже будут удалены.', 'Удалить', true)) { close(); if (!store.deleteLocation(x.id)) toast('Нельзя удалить: место указано в карточках напитков'); } }, 'danger left'), button('Отмена', close), button('Сохранить', () => { if (!p.name.trim()) return toast('Введите название'); store.saveLocation({ ...p, name: p.name.trim() }); close(); }, 'primary')],
+    actions: (close) => [x.id && !x.parentId && shell.sync.provider.signedIn && button('Открыть общий доступ', () => {
+      close(); showWarehouses(shell, store, { initialSource: x.id });
+    }), x.id && button('Удалить', async () => { if (await ask(`Удалить «${x.name}»?`, x.parentId ? '' : 'Вложенные места тоже будут удалены.', 'Удалить', true)) { close(); if (!store.deleteLocation(x.id)) toast('Нельзя удалить: место указано в карточках напитков'); } }, 'danger left'), button('Отмена', close), button('Сохранить', () => { if (!p.name.trim()) return toast('Введите название'); store.saveLocation({ ...p, name: p.name.trim() }); close(); }, 'primary')],
   });
 }
 
@@ -204,5 +209,5 @@ start({
     store.cleanup().catch(console.warn);
   },
   provider: (db) => new Yandex({ ...cfg, diskRoot: 'disk:/Enoteka/' }, db, (disk, progress) => syncEnoteka(store, disk, progress)),
-  settings: placesBlock, exportData, importData,
+  settings: (s) => [placesBlock(), sharedWarehouses(s, store)], exportData, importData,
 });
