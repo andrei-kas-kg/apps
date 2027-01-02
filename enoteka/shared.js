@@ -6,6 +6,12 @@ const EVENT = /^move-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.json$/;
 const MAX_QTY = 2147483647;
 const validQty = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_QTY;
 
+export function invitedFolder(text) {
+  const matches = text.matchAll(/(?<![A-Za-z0-9_-])Enoteka-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![A-Za-z0-9_-])/g);
+  const folders = new Set(Array.from(matches, ([folder]) => folder));
+  return folders.size === 1 ? [...folders][0] : null;
+}
+
 function apply(positions, movement) {
   const old = positions.get(movement.position);
   const qty = (old?.qty ?? 0) + movement.delta;

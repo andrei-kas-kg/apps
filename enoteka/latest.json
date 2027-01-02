@@ -2,12 +2,12 @@
  "app": "app.enoteka",
  "files": {
   "android": {
-   "version": "1.13.2",
-   "url": "https://github.com/andrei-kas-kg/apps/releases/download/enoteka-v1.13.2/Enoteka-1.13.2.apk",
-   "sha256": "0d3abf2d50b683aa442bb999a4692b927fd8118283c6a1bbf487e49426c034d3",
+   "version": "1.13.3",
+   "url": "https://github.com/andrei-kas-kg/apps/releases/download/enoteka-v1.13.3/Enoteka-1.13.3.apk",
+   "sha256": "f07ab6f00c887dd323dd656f9fb4c66950a952428bc0739b6b1285f3e10d4300",
    "size": 29549642,
    "date": "2027-01-02",
-   "notes": "- Добавлен запасной адрес проверки обновлений на GitHub Releases, откуда скачивается APK. Приложение проверяет подпись данных на всех адресах."
+   "notes": "- В общем складе появилась кнопка «Пригласить участника» с переходом на Яндекс Диск и готовой инструкцией для второго пользователя. Для подключения можно вставить код или сообщение целиком."
   }
  }
 }
